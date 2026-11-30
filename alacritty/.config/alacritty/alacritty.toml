@@ -27,3 +27,15 @@ multiplier = 3
 [window.padding]
 x = 5
 y = 5
+
+# Ctrl+Shift+V: first send Ctrl+Shift+F12 (tmux binds it to "leave copy mode"), then paste.
+# Both actions run in order for the same trigger.
+[[keyboard.bindings]]
+key = "V"
+mods = "Control|Shift"
+chars = "\u001b[24;6~"
+
+[[keyboard.bindings]]
+key = "V"
+mods = "Control|Shift"
+action = "Paste"
