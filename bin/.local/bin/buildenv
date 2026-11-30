@@ -6,7 +6,7 @@
 # current directory, or by $BUILDENV_PROFILE. The file holds a single profile name; profiles live
 # in ~/.config/buildenv/profiles/<name>.env. Without a profile, tools run on the host unchanged.
 #
-# Invoked through a symlink named after a tool (mvn, npm, helm, gradle) it runs that tool:
+# Invoked through a symlink named after a tool (mvn, mvnDebug, npm, helm, gradle) it runs that tool:
 #   cd ~/code/some-repo && mvn clean install    # -> runs inside the profile's build container
 # Invoked as `buildenv` it offers subcommands, see `buildenv help`.
 
@@ -20,7 +20,7 @@ PROFILE_SOURCE=""
 SELF="$(readlink -f "${BASH_SOURCE[0]}")"
 # Cross-process locking of the local repository, so parallel builds sharing it don't corrupt it.
 LOCK_ARGS="-Daether.syncContext.named.factory=file-lock -Daether.syncContext.named.nameMapper=file-gav"
-CONTAINER_FORWARD_ENV=(MAVEN_ARGS)
+CONTAINER_FORWARD_ENV=(MAVEN_ARGS MAVEN_DEBUG_ADDRESS)
 PROFILE_VARS=(BUILDENV_MODE BUILDENV_CONTAINER BUILDENV_EXPORT BUILDENV_LOCAL_REPO BUILDENV_JDK
   BUILDENV_MAVEN_HOME BUILDENV_SETTINGS BUILDENV_TOOLCHAINS)
 
@@ -32,7 +32,7 @@ die() {
 usage() {
   cat <<EOF
 Usage:
-  <tool> [args...]               mvn, npm, helm, gradle symlinked to buildenv run in the project's profile
+  <tool> [args...]               mvn, mvnDebug, npm, helm, gradle symlinked to buildenv run in the project's profile
   buildenv run <cmd> [args...]   run any command (e.g. ./gradlew, java) in the project's profile
   buildenv which                 show the profile that applies to the current directory
   buildenv list                  list available profiles and their definition files
@@ -154,8 +154,8 @@ compose_maven_args() {
 
 find_host_binary() {
   local cmd="$1" dir candidate
-  if [[ "$cmd" == mvn && -n "${BUILDENV_MAVEN_HOME:-}" ]]; then
-    candidate="$BUILDENV_MAVEN_HOME/bin/mvn"
+  if [[ ( "$cmd" == mvn || "$cmd" == mvnDebug ) && -n "${BUILDENV_MAVEN_HOME:-}" ]]; then
+    candidate="$BUILDENV_MAVEN_HOME/bin/$cmd"
     [[ -x "$candidate" ]] || die "no Maven at $candidate (profile '$PROFILE'; populate it with: buildenv export <container profile>)"
     printf '%s\n' "$candidate"
     return
@@ -210,7 +210,7 @@ dispatch() {
   fi
   load_profile "$PROFILE"
   case "$(basename "$cmd")" in
-  mvn | mvnw) compose_maven_args ;;
+  mvn | mvnw | mvnDebug) compose_maven_args ;;
   esac
   if [[ "$BUILDENV_MODE" == container ]]; then
     run_container "$cmd" "$@"

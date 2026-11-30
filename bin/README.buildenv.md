@@ -1,6 +1,6 @@
 # buildenv — per-directory build environments
 
-`mvn`, `npm`, `helm`, and `gradle` in `~/.local/bin` are symlinks to **`buildenv`**
+`mvn`, `mvnDebug`, `npm`, `helm`, and `gradle` in `~/.local/bin` are symlinks to **`buildenv`**
 (source: `bin/.local/bin/buildenv` in this dotfiles repo). Each call picks an environment
 from the nearest **`.buildenv`** file walking up from `$PWD`, or from **`$BUILDENV_PROFILE`**.
 
@@ -11,8 +11,9 @@ Variables in those files define the environment; agents normally only run `mvn` 
 ## Layout
 
 ```
-~/.local/bin/mvn   ──symlink──►  buildenv
-~/.local/bin/npm   ──symlink──►  buildenv
+~/.local/bin/mvn        ──symlink──►  buildenv
+~/.local/bin/mvnDebug   ──symlink──►  buildenv
+~/.local/bin/npm        ──symlink──►  buildenv
 (same for helm, gradle)
 
 buildenv script:  dotfiles/bin/.local/bin/buildenv
@@ -97,6 +98,14 @@ buildenv help
 cd ~/code/pm-ipfix-collector
 buildenv which
 mvn -DskipTests clean install -T4
+```
+
+### Remote debug (`mvnDebug`)
+
+```bash
+mvnDebug clean install -DskipTests
+# Maven suspends until a debugger attaches; default port 8000 (localhost on container profiles with host networking).
+MAVEN_DEBUG_ADDRESS=5005 mvnDebug …   # forwarded into the container when set
 ```
 
 ## Related docs
