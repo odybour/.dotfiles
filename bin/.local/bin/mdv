@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# mdv FILE.md: open markdown in nvim with live browser preview (Mermaid + PlantUML).
+# PlantUML renders via a local picoweb server on 127.0.0.1:8765, never plantuml.com.
+# Needs a recent jar at ~/.local/share/plantuml/plantuml.jar (distro plantuml is too old).
+jar="$HOME/.local/share/plantuml/plantuml.jar"
+if [ -f "$jar" ] && ! ss -ltn 2>/dev/null | grep -q '127.0.0.1:8765 '; then
+  setsid java -jar "$jar" -picoweb:8765:127.0.0.1 >/dev/null 2>&1 < /dev/null &
+fi
+exec nvim "$@" -c 'MarkdownPreview'
