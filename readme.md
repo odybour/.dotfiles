@@ -74,6 +74,18 @@ teams-for-linux %U --proxy-server=http://10.158.100.2:8080 --ozone-platform=wayl
 
 yay -S tree-sitter-cli
 
+# Grok + Stow Notes
+
+Grok-specific config lives in the `grok/` stow package and is linked into
+`~/.grok/` (the rest of that directory — sessions, docs, caches — is not
+managed):
+
+- `~/.grok/config.toml`
+- `~/.grok/keybindings.toml`
+
+`/settings` and similar Grok writes go through those symlinks into this repo.
+Skills, rules and agents stay tool-neutral under `agent/` (`agent-install`).
+
 # Cursor + Stow Notes
 
 `~/.cursor/cli-config.json` is intentionally not managed by GNU Stow.

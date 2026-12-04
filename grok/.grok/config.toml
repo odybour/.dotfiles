@@ -1,0 +1,16 @@
+[ui]
+permission_mode = "ask"
+compact_mode = true
+show_thinking_blocks = true
+tool_call_density = "detailed"
+turn_token_count = true
+
+[features]
+keybindings = true
+
+[models]
+default = "composer-2.5"
+default_reasoning_effort = "low"
+
+[keys]
+vim = "all"
