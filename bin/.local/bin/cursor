@@ -18,6 +18,12 @@ find_cursor() {
   return 1
 }
 
+# Grok agent host switch: cursor agent runs agent
+if [ "${1:-}" = "agent" ] && [ -x "$HOME/.local/bin/agent" ] && [ "${CURSOR_CLI_BLOCK_CURSOR_AGENT:-}" != "true" ]; then
+  shift
+  exec "$HOME/.local/bin/agent" "$@"
+fi
+
 OTHER_CURSOR=$(find_cursor || true)
 
 if [ -n "${OTHER_CURSOR:-}" ]; then
@@ -26,6 +32,11 @@ else
   if [ "${1:-}" != "agent" ]; then
     echo "Error: No Cursor IDE installation found. Use 'cursor agent' or 'agent' to run the agent." 1>&2
     echo "Or, install Cursor at https://cursor.com/download" 1>&2
+    exit 1
+  fi
+  if [ "${CURSOR_CLI_BLOCK_CURSOR_AGENT:-}" = "true" ]; then
+    echo "cursor-agent is blocked in your environment due to the CURSOR_CLI_BLOCK_CURSOR_AGENT environment variable" 1>&2
+    echo "Please remove the block to use cursor-agent command." 1>&2
     exit 1
   fi
   exec "$HOME/.local/bin/agent" "$@"

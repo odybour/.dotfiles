@@ -4,8 +4,11 @@ leader key: alt-tab
 
 Open a new tmux session at a specific path: 
 
-    # .bashrc shortcut that execute tmux-sessionizer script:
-    C-f 
+    alt-tab-f
+
+New scratch session (home dir, scratch-1, scratch-2, …):
+
+    alt-tab-n
 
 Cycle through tmux sessions
 
@@ -13,7 +16,9 @@ Cycle through tmux sessions
 
 Kill tmux session
 
-    # While in session list, enter command: 
+    # While in session list (alt-tab-0): d
+    # Tagged items: X
+    # Command prompt alternative:
     :kill-session
 
 Attach to a tmux session
@@ -28,9 +33,9 @@ Change tmux window
 
     alt-tab-o
 
-Create session with name
+Create session with a custom name (advanced)
 
-    # While in session list:
+    # While in session list (alt-tab-0):
     :new -s mysession
 
 https://tmuxcheatsheet.com/

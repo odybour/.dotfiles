@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+
+prefix=scratch
+n=1
+while tmux has-session -t "${prefix}-${n}" 2>/dev/null; do
+	((n++))
+done
+name="${prefix}-${n}"
+
+tmux_running=$(pgrep tmux)
+
+if [[ -z $TMUX ]] && [[ -z $tmux_running ]]; then
+	tmux new-session -s "$name" -c "$HOME"
+	exit 0
+fi
+
+tmux new-session -d -s "$name" -c "$HOME"
+tmux switch-client -t "$name"
+tmux display-message "session $name"
